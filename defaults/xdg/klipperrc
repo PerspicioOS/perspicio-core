@@ -1,0 +1,3 @@
+# O histórico da área de transferência (que pode conter senhas) não é gravado entre sessões
+[General]
+KeepClipboardContents=false

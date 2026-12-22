@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# Ao remover o pacote, o sistema volta a se identificar como antes
+if [ "$1" = remove ] && [ "$(dpkg-divert --listpackage /etc/os-release)" = perspicio-release ]; then
+    perspicio-identity disable
+fi
+
+#DEBHELPER#
+
+exit 0

@@ -1,0 +1,2 @@
+# Intencional: limita o repositório do Perspicio OS para que ele nunca substitua pacotes do Debian
+perspicio-core: package-installs-apt-preferences [etc/apt/preferences.d/perspicio.pref]

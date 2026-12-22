@@ -1,0 +1,11 @@
+PRETTY_NAME="Perspicio OS 0.1.0"
+NAME="Perspicio OS"
+VERSION_ID="0.1.0"
+VERSION="0.1.0"
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+ID=perspicio
+ID_LIKE=debian
+HOME_URL="https://github.com/PerspicioOS"
+SUPPORT_URL="https://github.com/PerspicioOS"
+BUG_REPORT_URL="https://github.com/PerspicioOS"

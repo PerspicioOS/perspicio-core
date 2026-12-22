@@ -1,0 +1,6 @@
+perspicio-core (0.1.0) unstable; urgency=medium
+
+  * Primeira versão da base de integração do Perspicio OS, com os pacotes
+    perspicio-core, perspicio-defaults, perspicio-desktop e perspicio-release.
+
+ -- Perspicio OS <contato@perspicio.invalid>  Mon, 21 Dec 2026 22:30:00 -0300

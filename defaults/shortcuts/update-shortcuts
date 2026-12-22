@@ -1,0 +1,38 @@
+#!/bin/sh
+# Gera os atalhos padrão a partir dos aplicativos instalados (chamado pelo dpkg).
+#
+# O KWin grava "none" no perfil do usuário quando dois aplicativos pedem a mesma tecla.
+# Para nunca haver disputa, a cópia do aplicativo nativo recebe a tecla e a cópia do
+# aplicativo do KDE fica sem ela (e só sem ela). Os arquivos originais não são tocados;
+# sem o aplicativo nativo, a tecla continua com o do KDE.
+set -e
+
+LIST=/usr/share/perspicio-defaults/shortcuts.list
+APPS=/usr/share/applications
+OUT=/var/lib/perspicio-defaults/share/kglobalaccel
+
+# keys add|remove TECLA < original > cópia   (só no grupo [Desktop Entry])
+keys() {
+    awk -v mode="$1" -v key="$2" '
+        /^\[/ { main = ($0 == "[Desktop Entry]"); print
+                if (main && mode == "add") print "X-KDE-Shortcuts=" key
+                next }
+        main && /^X-KDE-Shortcuts=/ {
+            if (mode == "add") next
+            n = split(substr($0, 17), k, ","); rest = ""
+            for (i = 1; i <= n; i++) if (k[i] != key) rest = rest (rest == "" ? "" : ",") k[i]
+            if (rest != "") print "X-KDE-Shortcuts=" rest
+            next }
+        { print }'
+}
+
+rm -rf "$OUT.new"
+mkdir -p "$OUT.new"
+while read -r app key kde; do
+    case "$app" in ''|'#'*) continue ;; esac
+    [ -f "$APPS/$app.desktop" ] || continue
+    keys add "$key" < "$APPS/$app.desktop" > "$OUT.new/$app.desktop"
+    [ ! -f "$APPS/$kde.desktop" ] || keys remove "$key" < "$APPS/$kde.desktop" > "$OUT.new/$kde.desktop"
+done < "$LIST"
+rm -rf "$OUT"
+mv "$OUT.new" "$OUT"

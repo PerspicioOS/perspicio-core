@@ -1,0 +1,13 @@
+# Refaz os atalhos quando um destes aplicativos é instalado, atualizado ou removido
+interest-noawait /usr/share/applications/fine.desktop
+interest-noawait /usr/share/applications/org.kde.dolphin.desktop
+interest-noawait /usr/share/applications/vox.desktop
+interest-noawait /usr/share/applications/org.kde.konsole.desktop
+interest-noawait /usr/share/applications/pshot.desktop
+interest-noawait /usr/share/applications/org.kde.spectacle.desktop
+interest-noawait /usr/share/applications/pcalc.desktop
+interest-noawait /usr/share/applications/org.kde.kcalc.desktop
+interest-noawait /usr/share/applications/pulse.desktop
+interest-noawait /usr/share/applications/org.kde.plasma-systemmonitor.desktop
+interest-noawait /usr/share/applications/pconfig.desktop
+interest-noawait /usr/share/applications/systemsettings.desktop

@@ -1,0 +1,3 @@
+# A busca indexa só os nomes dos arquivos, não o conteúdo: mais leve e mais reservado
+[General]
+only basic indexing=true

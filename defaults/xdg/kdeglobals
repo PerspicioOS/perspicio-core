@@ -1,0 +1,4 @@
+# Terminal padrão. Se o Vox não estiver instalado, o KDE volta ao Konsole.
+[General]
+TerminalApplication=vox
+TerminalService=vox.desktop

@@ -1,0 +1,35 @@
+#!/bin/sh
+set -e
+
+# O repositório só é acrescentado se ainda não estiver nas fontes do APT, em qualquer
+# arquivo e mesmo desativado. Repetir a fonte com outro Signed-By faria o APT parar.
+SOURCE=/etc/apt/sources.list.d/perspicio.sources
+STATE=/var/lib/perspicio-core/apt-source.sha256
+
+configured() {
+    for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+        [ -f "$f" ] && grep -qF perspicioos.github.io/perspicio-apt "$f" && return 0
+    done
+    return 1
+}
+
+if [ "$1" = configure ]; then
+    if configured; then
+        :
+    elif [ -e "$SOURCE" ]; then
+        echo "perspicio-core: $SOURCE já existe e foi mantido." >&2
+    elif [ -f "$SOURCE.disabled" ] && [ -f "$STATE" ]; then
+        # Reinstalação: volta a fonte desativada na remoção
+        mv "$SOURCE.disabled" "$SOURCE"
+    elif [ -z "$2" ]; then
+        # Só na primeira instalação: se o administrador apagar a fonte, ela não volta
+        mkdir -p "${STATE%/*}"
+        install -m 644 /usr/share/perspicio-core/perspicio.sources "$SOURCE"
+        sha256sum "$SOURCE" > "$STATE"
+        echo "perspicio-core: repositório do Perspicio OS adicionado; rode 'apt update'."
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0

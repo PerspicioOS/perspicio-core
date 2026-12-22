@@ -1,0 +1,30 @@
+.TH PERSPICIO\-IDENTITY 8 "2026\-12\-21" "Perspicio OS 0.1.0"
+.SH NOME
+perspicio\-identity \- aplica ou desfaz a identificação do Perspicio OS
+.SH SINOPSE
+.B perspicio\-identity
+.RB { status | enable " [" \-\-dedicated "] | " disable }
+.SH DESCRIÇÃO
+Instalar o pacote não muda a identificação do sistema. Este comando faz
+.I /etc/os\-release
+apontar para a identificação do Perspicio OS, usando um desvio do
+.BR dpkg\-divert (1).
+O arquivo original fica em
+.I /etc/os\-release.debian
+e continua sendo atualizado pelo Debian.
+.SH COMANDOS
+.TP
+.B status
+Mostra a identificação em uso.
+.TP
+.B enable
+Ativa a identificação do Perspicio OS, depois de uma confirmação digitada.
+Com
+.B \-\-dedicated
+não pergunta; é a forma usada por um instalador.
+.TP
+.B disable
+Restaura a identificação do Debian. Remover o pacote tem o mesmo efeito.
+.SH VEJA TAMBÉM
+.BR os\-release (5),
+.BR dpkg\-divert (1)

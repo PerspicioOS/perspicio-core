@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+
+SOURCE=/etc/apt/sources.list.d/perspicio.sources
+STATE=/var/lib/perspicio-core/apt-source.sha256
+
+case "$1" in
+    remove)
+        # Sem o chaveiro, a fonte faria o "apt update" falhar: fica desativada.
+        # Se foi criada ou alterada por outra pessoa, não é tocada.
+        if [ -f "$STATE" ] && [ -f "$SOURCE" ] && sha256sum --status -c "$STATE"; then
+            mv "$SOURCE" "$SOURCE.disabled"
+        fi
+        ;;
+    purge)
+        if [ -f "$STATE" ]; then
+            rm -f "$SOURCE.disabled" "$STATE"
+            rmdir --ignore-fail-on-non-empty "${STATE%/*}"
+        fi
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

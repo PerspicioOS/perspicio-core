@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+	sh tests/static.sh
+
+# xz: aceito por qualquer versão do dpkg e do reprepro
+override_dh_builddeb:
+	dh_builddeb -- -Zxz

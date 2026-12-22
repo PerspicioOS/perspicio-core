@@ -1,0 +1,6 @@
+defaults/env/perspicio-defaults.sh etc/xdg/plasma-workspace/env
+defaults/xdg usr/share/perspicio-defaults
+defaults/share usr/share/perspicio-defaults
+defaults/shortcuts/shortcuts.list usr/share/perspicio-defaults
+defaults/shortcuts/update-shortcuts usr/libexec/perspicio-defaults
+defaults/NetworkManager/*.conf usr/lib/NetworkManager/conf.d

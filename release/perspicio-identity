@@ -1,0 +1,83 @@
+#!/bin/sh
+# Aplica ou desfaz a identificação do Perspicio OS (/etc/os-release).
+# Nada muda ao instalar o pacote: só este comando, chamado de propósito, troca a identidade.
+set -e
+
+FILE=/etc/os-release
+SAVED=/etc/os-release.debian
+OURS=/usr/lib/perspicio-release/os-release
+PKG=perspicio-release
+
+usage() {
+    cat <<EOF
+Uso: perspicio-identity status
+     perspicio-identity enable [--dedicated]
+     perspicio-identity disable
+
+  status       mostra a identificação em uso
+  enable       identifica este sistema como Perspicio OS (pede confirmação)
+  --dedicated  confirma que a instalação é dedicada, sem perguntar (instalador)
+  disable      volta à identificação do Debian
+EOF
+}
+
+die() { echo "perspicio-identity: $*" >&2; exit 1; }
+need_root() { [ "$(id -u)" -eq 0 ] || die "é preciso ser root (use sudo)."; }
+diverted() { [ "$(dpkg-divert --listpackage "$FILE")" = "$PKG" ]; }
+active() { [ "$(readlink "$FILE")" = "$OURS" ]; }
+
+enable() {
+    need_root
+    [ -r "$OURS" ] || die "$OURS não encontrado."
+    if diverted && active; then
+        echo "A identificação do Perspicio OS já está ativa."
+        return
+    fi
+    if [ "$1" != "--dedicated" ]; then
+        [ -t 0 ] || die "sem terminal para confirmar; use --dedicated em uma instalação dedicada."
+        echo "Este sistema passará a se identificar como Perspicio OS em vez de Debian."
+        echo "Use só em uma instalação dedicada, não no Debian de desenvolvimento."
+        printf 'Digite PERSPICIO para continuar: '
+        read -r answer
+        [ "$answer" = PERSPICIO ] || die "cancelado; nada foi alterado."
+    fi
+    # Sem --rename: /etc/os-release nunca deixa de existir. As atualizações do
+    # base-files passam a cair em $SAVED.
+    if ! diverted; then
+        [ ! -e "$SAVED" ] && [ ! -L "$SAVED" ] || die "$SAVED já existe; confira antes de continuar."
+        dpkg-divert --quiet --package "$PKG" --no-rename --divert "$SAVED" --add "$FILE"
+    fi
+    [ -e "$SAVED" ] || cp -P "$FILE" "$SAVED"
+    ln -sfn "$OURS" "$FILE.perspicio-new"
+    mv -T "$FILE.perspicio-new" "$FILE"
+    echo "Identificação do Perspicio OS ativada."
+}
+
+disable() {
+    need_root
+    if ! diverted; then
+        echo "A identificação do Perspicio OS não está ativa."
+        return
+    fi
+    if [ -e "$SAVED" ] || [ -L "$SAVED" ]; then
+        mv -T "$SAVED" "$FILE"
+    elif active; then
+        ln -sfn ../usr/lib/os-release "$FILE"
+    fi
+    dpkg-divert --quiet --package "$PKG" --no-rename --divert "$SAVED" --remove "$FILE"
+    echo "Identificação do Debian restaurada."
+}
+
+status() {
+    if diverted && active; then echo "Identificação: Perspicio OS (ativa)"
+    else echo "Identificação: a original do sistema (Perspicio OS não aplicado)"; fi
+    ( . "$FILE"; echo "Em uso: $PRETTY_NAME" )
+}
+
+case "$1" in
+    status) status ;;
+    enable) case "${2-}" in ''|--dedicated) enable "${2-}" ;; *) usage >&2; exit 2 ;; esac ;;
+    disable) disable ;;
+    -h|--help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

@@ -1,0 +1,4 @@
+# Relatórios de falha nunca são enviados automaticamente
+[DrKonqi]
+Sentry=false
+DownloadSymbols=false

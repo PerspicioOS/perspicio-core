@@ -1,0 +1,3 @@
+# Sem envio de dados de uso ao KDE
+[Global]
+FeedbackLevel=0

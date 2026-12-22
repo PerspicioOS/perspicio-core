@@ -1,0 +1,99 @@
+Source: perspicio-core
+Section: admin
+Priority: optional
+Maintainer: Perspicio OS <contato@perspicio.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/PerspicioOS/perspicio-core
+Vcs-Git: https://github.com/PerspicioOS/perspicio-core.git
+Vcs-Browser: https://github.com/PerspicioOS/perspicio-core
+
+Package: perspicio-core
+Architecture: all
+Depends: ${misc:Depends},
+         ca-certificates,
+         perspicio-archive-keyring,
+         perspicio-release (= ${binary:Version}),
+         polkitd,
+         shared-mime-info,
+         xdg-user-dirs,
+         xdg-utils
+Recommends: network-manager, udisks2, upower
+Description: base de integração do Perspicio OS
+ Dependências essenciais do Perspicio OS e integração com o APT: configura o
+ repositório oficial assinado, quando ele ainda não está entre as fontes, e
+ define prioridades para que ele complemente o Debian sem substituir pacotes.
+ .
+ Sem serviços residentes, sem telemetria e sem mudanças no kernel.
+
+Package: perspicio-defaults
+Architecture: all
+Depends: ${misc:Depends}
+Recommends: perspicio-core (= ${binary:Version})
+Enhances: plasma-workspace
+Description: configurações padrão do Perspicio OS
+ Aplicativos nativos como padrão para pastas, imagens, textos, mídia, PDF,
+ arquivos compactados, terminal e teclas de atalho, além de padrões de
+ privacidade para o KDE Plasma e o NetworkManager.
+ .
+ Tudo fica em uma camada XDG abaixo das escolhas do usuário e do
+ administrador: nenhuma configuração existente é alterada, e remover o pacote
+ devolve os padrões do KDE.
+
+Package: perspicio-desktop
+Architecture: all
+Section: metapackages
+Depends: ${misc:Depends},
+         kscreen,
+         kwin-wayland (>= 4:6.3),
+         perspicio-core (= ${binary:Version}),
+         perspicio-defaults (= ${binary:Version}),
+         pipewire-audio,
+         plasma-desktop (>= 4:6.3),
+         plasma-nm,
+         plasma-pa,
+         plasma-workspace (>= 4:6.3),
+         polkit-kde-agent-1,
+         powerdevil,
+         qml6-module-perspicio-ui (>= 0.1.1),
+         qt6-wayland,
+         sddm | x-display-manager,
+         systemsettings,
+         xdg-desktop-portal-kde,
+         xwayland
+Recommends: fine (>= 0.1.5),
+            pcalc (>= 0.1.0),
+            pconfig (>= 0.1.1),
+            pimage (>= 0.1.2),
+            pmedia (>= 0.1.1),
+            ppdf (>= 0.1.0),
+            pshot (>= 0.1.0),
+            pstore (>= 0.1.2),
+            ptext (>= 0.1.1),
+            pulse (>= 0.1.0),
+            pzip (>= 0.1.0),
+            vox (>= 0.1.1),
+            bluedevil,
+            breeze-gtk-theme,
+            kde-config-gtk-style,
+            kde-config-screenlocker,
+            kde-config-sddm,
+            kio-extras
+Description: ambiente gráfico completo do Perspicio OS (metapacote)
+ Instala o KDE Plasma em Wayland, a Perspicio UI e os aplicativos nativos:
+ Fine, Vox, PImage, PText, PMedia, PPDF, PShot, PCalc, PZip, Pulse, PConfig e
+ PStore.
+ .
+ Os aplicativos são recomendados, e não obrigatórios: cada um pode ser
+ removido sem desfazer o restante. Nenhum aplicativo do KDE é removido.
+
+Package: perspicio-release
+Architecture: all
+Depends: ${misc:Depends}
+Description: identificação e versão do Perspicio OS
+ Traz a identificação do Perspicio OS (os-release) e o comando
+ perspicio-identity, que a aplica em uma instalação dedicada.
+ .
+ Instalar este pacote não muda a identificação do sistema: um Debian usado
+ para desenvolvimento continua sendo Debian.

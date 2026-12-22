@@ -1,0 +1,8 @@
+# Teclas de atalho dos aplicativos nativos
+# nativo   tecla        aplicativo do KDE que usa a mesma tecla por padrão
+fine       Meta+E       org.kde.dolphin
+vox        Ctrl+Alt+T   org.kde.konsole
+pshot      Print        org.kde.spectacle
+pcalc      Calculator   org.kde.kcalc
+pulse      Meta+Esc     org.kde.plasma-systemmonitor
+pconfig    Tools        systemsettings

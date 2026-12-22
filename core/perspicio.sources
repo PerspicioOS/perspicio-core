@@ -1,0 +1,7 @@
+# Repositório oficial do Perspicio OS (criado pelo pacote perspicio-core)
+Types: deb
+URIs: https://perspicioos.github.io/perspicio-apt
+Suites: trixie
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/perspicio-archive-keyring.gpg

@@ -1,0 +1,10 @@
+Explanation: O repositório do Perspicio OS complementa o Debian e nunca o substitui:
+Explanation: com prioridade 100, um pacote de mesmo nome do Debian (500) sempre vence.
+Package: *
+Pin: release o=Perspicio OS
+Pin-Priority: 100
+
+Explanation: Componentes nativos: aqui vale a versão do Perspicio OS.
+Package: perspicio-* qml6-module-perspicio-ui fine vox pimage ptext pmedia ppdf pshot pcalc pzip pulse pconfig pstore
+Pin: release o=Perspicio OS
+Pin-Priority: 600

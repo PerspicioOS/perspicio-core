@@ -1,0 +1,2 @@
+release/os-release usr/lib/perspicio-release
+release/perspicio-identity usr/sbin
