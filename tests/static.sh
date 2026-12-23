@@ -5,7 +5,10 @@ cd "$(dirname "$0")/.."
 fail() { echo "FALHOU: $*" >&2; exit 1; }
 
 for f in release/perspicio-identity defaults/env/*.sh defaults/shortcuts/update-shortcuts debian/*.postinst debian/*.postrm debian/*.prerm tests/*.sh build-deb.sh; do
-    sh -n "$f" || fail "sintaxe de $f"
+    case "$(head -n 1 "$f")" in
+        *bash*) bash -n "$f" ;;
+        *) sh -n "$f" ;;
+    esac || fail "sintaxe de $f"
 done
 
 mime=defaults/share/applications/kde-mimeapps.list
