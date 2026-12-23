@@ -14,14 +14,14 @@ Sem serviços residentes, sem telemetria, sem mudanças no kernel e sem remover 
 ## Compilar e instalar
 
     ./build-deb.sh
-    cd .. && sudo apt install ./perspicio-{core,defaults,desktop,release}_0.1.0_all.deb
+    cd .. && sudo apt install ./perspicio-{core,defaults,desktop,release}_0.1.1_all.deb
 
 Isso supõe o repositório do Perspicio OS já configurado. Em um Debian sem ele, instale antes o chaveiro,
 o core e o release, e atualize as listas:
 
-    sudo apt install ./perspicio-archive-keyring_0.1.0_all.deb ./perspicio-{core,release}_0.1.0_all.deb
+    sudo apt install ./perspicio-archive-keyring_0.1.0_all.deb ./perspicio-{core,release}_0.1.1_all.deb
     sudo apt update
-    sudo apt install ./perspicio-{defaults,desktop}_0.1.0_all.deb
+    sudo apt install ./perspicio-{defaults,desktop}_0.1.1_all.deb
 
 Os padrões valem a partir do próximo login no Plasma.
 
