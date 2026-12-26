@@ -7,6 +7,13 @@ Files: *
 Copyright: 2026 Perspicio OS
 License: MIT
 
+Files: kwin-fix/main.js kwin-fix/505478.patch
+Copyright: 2012 Martin Gräßlin <mgraesslin@kde.org>
+           2025 Marcin Woźniak
+License: GPL-2.0-or-later
+ The complete text of the GNU General Public License version 2 is available
+ on Debian systems in /usr/share/common-licenses/GPL-2.
+
 License: MIT
  Permission is hereby granted, free of charge, to any person obtaining a
  copy of this software and associated documentation files (the "Software"),

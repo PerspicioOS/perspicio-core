@@ -1,0 +1,136 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Backport KDE bug 505478 without replacing the Debian KWin packages.
+set -eu
+
+pkg=perspicio-kwin-fix
+root=${DPKG_ROOT:-}
+root=${root%/}
+file=/usr/share/kwin/effects/maximize/contents/code/main.js
+diverted=$file.perspicio-distrib
+target=$root$file
+saved=$root$diverted
+manual_backup=$target.perspicio-backup
+payload=$root/usr/share/perspicio-kwin-fix/main.js
+original_sha=735ce5659966d1f9689a0b62b546dd17f7ebaf1db4d52c6285d889da9194f5d1
+manual_sha=9f3c90808815e3926f71320a280471d876f9760980725976aeec175f42a3159a
+fixed_sha=93b58a1b99e2cd50800db35a4243af4858c3c89f8a7e7e2178c97e3eb6fe55be
+
+say() { printf '%s: %s\n' "$pkg" "$*"; }
+warn() { say "$*" >&2; }
+divert() { dpkg-divert --root "${root:-/}" "$@"; }
+owner() { divert --listpackage "$file"; }
+exists() { [ -e "$1" ] || [ -L "$1" ]; }
+hash() {
+    if [ -f "$1" ] && [ ! -L "$1" ]; then
+        sha256sum -- "$1" | cut -d ' ' -f 1
+    fi
+}
+is_known() {
+    case "$(hash "$1")" in
+        "$original_sha"|"$manual_sha"|"$fixed_sha") return 0 ;;
+        *) return 1 ;;
+    esac
+}
+need_root() { [ "$(id -u)" = 0 ] || { warn "execute como root."; exit 1; }; }
+
+# Generate a regular file, not an external symlink (KPackage may reject one).
+# Keep the old target intact until the new file is fully written.
+atomic_copy() {
+    tmp=$(mktemp "$2.perspicio-new.XXXXXX")
+    if ! install -m 0644 -- "$1" "$tmp" || ! mv -Tf -- "$tmp" "$2"; then
+        rm -f -- "$tmp"
+        return 1
+    fi
+}
+
+restore() {
+    [ "$(owner)" = "$pkg" ] || return 0
+    if exists "$saved"; then
+        if exists "$target" && ! is_known "$target"; then
+            # An administrator modified our generated file: save it, never discard it.
+            local_copy=$(mktemp "$target.perspicio-local.XXXXXX")
+            mv -Tf -- "$target" "$local_copy"
+            warn "ajuste local preservado em $local_copy"
+        fi
+        mv -Tf -- "$saved" "$target"
+    elif [ "$(hash "$target")" = "$fixed_sha" ] || [ "$(hash "$target")" = "$manual_sha" ]; then
+        # An upstream upgrade can remove/relocate the script entirely.
+        rm -f -- "$target"
+    fi
+    divert --quiet --package "$pkg" --divert "$diverted" --no-rename --remove "$file"
+    say "arquivo do Debian restaurado; desvio removido."
+}
+
+apply_fix() {
+    [ "$(hash "$payload")" = "$fixed_sha" ] || { warn "copia interna invalida."; return 1; }
+    own=$(owner)
+    if [ "$own" = "$pkg" ]; then
+        if [ "$(hash "$saved")" != "$original_sha" ]; then
+            # A different script (or no script) arrived from Debian. Hand back
+            # ownership rather than imposing an old KWin implementation.
+            restore
+            say "versao diferente do KWin: mantido o codigo do Debian."
+            return 0
+        fi
+        if [ "$(hash "$target")" = "$fixed_sha" ]; then
+            say "correcao 505478 ativa."
+            return 0
+        fi
+        if exists "$target" && ! is_known "$target"; then
+            warn "arquivo ativo personalizado; preservado sem alteracao."
+            return 0
+        fi
+        atomic_copy "$payload" "$target"
+        say "correcao 505478 ativa."
+        return 0
+    elif [ -n "$own" ]; then
+        warn "outro desvio ($own) esta ativo; nada alterado."
+        return 0
+    fi
+
+    # The local diagnostic supplied before the package created this backup.
+    # Only migrate if both bytes match the verified, known files.
+    if [ "$(hash "$target")" = "$manual_sha" ]; then
+        if [ "$(hash "$manual_backup")" != "$original_sha" ]; then
+            warn "correcao manual sem copia original reconhecida; nada alterado."
+            return 0
+        fi
+        if exists "$saved"; then
+            warn "caminho de desvio ja existente; nada alterado."
+            return 0
+        fi
+        atomic_copy "$manual_backup" "$target"
+        say "migrando a correcao manual validada (copia de seguranca preservada)."
+    fi
+
+    if [ "$(hash "$target")" != "$original_sha" ]; then
+        say "arquivo diferente ou ausente; mantido o codigo do Debian."
+        return 0
+    fi
+    if exists "$saved"; then
+        warn "caminho de desvio ja existente; nada alterado."
+        return 0
+    fi
+    divert --quiet --package "$pkg" --divert "$diverted" --rename --add "$file"
+    if ! atomic_copy "$payload" "$target"; then
+        restore
+        return 1
+    fi
+    say "correcao 505478 ativa."
+}
+
+case "${1:-status}" in
+    apply) need_root; apply_fix ;;
+    restore) need_root; restore ;;
+    status)
+        if [ "$(owner)" = "$pkg" ] && [ "$(hash "$target")" = "$fixed_sha" ] && [ "$(hash "$saved")" = "$original_sha" ]; then
+            say "correcao 505478 ativa."
+        elif [ "$(owner)" = "$pkg" ]; then
+            say "desvio ativo, mas arquivo diferente; verifique a instalacao."
+        else
+            say "sem desvio do Perspicio; codigo do Debian ou ajuste manual em uso."
+        fi
+        ;;
+    *) say "Uso: perspicio-kwin-fix [status|apply|restore]"; exit 2 ;;
+esac

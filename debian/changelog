@@ -1,3 +1,11 @@
+perspicio-core (0.1.2) unstable; urgency=medium
+
+  * Add perspicio-kwin-fix: backport KDE bug 505478 without replacing KWin.
+  * Install the fix through the perspicio-desktop metapackage.
+  * Preserve Debian updates, local changes and the original script.
+
+ -- Perspicio OS <contato@perspicio.invalid>  Sat, 26 Dec 2026 14:00:00 -0300
+
 perspicio-core (0.1.1) unstable; urgency=medium
 
   * Automated Debian builds and cryptographically verified build

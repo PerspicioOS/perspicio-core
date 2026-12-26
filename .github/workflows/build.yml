@@ -71,6 +71,13 @@ jobs:
         run: |
           dpkg-buildpackage -us -uc -b
 
+      - name: Test KWin package lifecycle (isolated dpkg root)
+        run: |
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          tests/kwin-fixture.sh "$temp/kwin-data-test.deb"
+          tests/kwin-lifecycle.sh "$temp/kwin-data-test.deb" ../perspicio-kwin-fix_"$(dpkg-parsechangelog -S Version)"_all.deb
+
       - name: Validate packages
         run: |
           mkdir -p artifacts

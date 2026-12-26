@@ -49,6 +49,7 @@ Depends: ${misc:Depends},
          kwin-wayland (>= 4:6.3),
          perspicio-core (= ${binary:Version}),
          perspicio-defaults (= ${binary:Version}),
+         perspicio-kwin-fix (= ${binary:Version}),
          pipewire-audio,
          plasma-desktop (>= 4:6.3),
          plasma-nm,
@@ -97,3 +98,13 @@ Description: identificação e versão do Perspicio OS
  .
  Instalar este pacote não muda a identificação do sistema: um Debian usado
  para desenvolvimento continua sendo Debian.
+
+Package: perspicio-kwin-fix
+Architecture: all
+Depends: ${misc:Depends}, kwin-data (>= 4:6.3.6)
+Description: correcao do desfoque na animacao do KWin (KDE 505478)
+ Aplica o backport oficial do KDE para o script de maximizacao do KWin
+ 6.3.6, somente se o arquivo original for reconhecido pelo hash.
+ .
+ Mantem os pacotes do Debian e devolve o arquivo original na remocao
+ ou quando chegar um script diferente em uma atualizacao do Debian.

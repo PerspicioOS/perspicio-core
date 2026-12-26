@@ -1,0 +1,12 @@
+--- a/src/plugins/maximize/package/contents/code/main.js
++++ b/src/plugins/maximize/package/contents/code/main.js
+@@ -94,6 +94,9 @@
+                 curve: QEasingCurve.OutCubic
+             }]
+         });
++
++        // Make sure all animations end on the same frame to prevent WindowForceBlurRole from being removed too early.
++        retarget(window.maximizeAnimation2, 1.0, this.duration);
+     }
+ 
+     restoreForceBlurState(window) {

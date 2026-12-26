@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+case "$1" in
+    configure|triggered|abort-remove|abort-deconfigure)
+        "${DPKG_ROOT:-}/usr/bin/perspicio-kwin-fix" apply ;;
+esac
+#DEBHELPER#
+exit 0

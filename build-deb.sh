@@ -14,4 +14,5 @@ VERSION=$(dpkg-parsechangelog -S Version)
 echo
 echo "Pronto! Os pacotes estão na pasta acima:"
 ls -1 ../perspicio-core_"${VERSION}"_all.deb ../perspicio-defaults_"${VERSION}"_all.deb \
-      ../perspicio-desktop_"${VERSION}"_all.deb ../perspicio-release_"${VERSION}"_all.deb
+      ../perspicio-desktop_"${VERSION}"_all.deb ../perspicio-release_"${VERSION}"_all.deb \
+      ../perspicio-kwin-fix_"${VERSION}"_all.deb
